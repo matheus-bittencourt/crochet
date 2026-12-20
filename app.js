@@ -623,7 +623,13 @@ $('pin').addEventListener('click',()=>{
   if(on)$('chartcard').scrollIntoView({block:'start'});
 });
 try{if(localStorage.getItem('croche.pin')){$('chartcard').classList.add('pinned');$('pin').setAttribute('aria-pressed','true')}}catch(e){}
-if(matchMedia('(min-width:861px)').matches)$('instrcard').open=false; // no PC, instruções recolhidas para o gráfico ter espaço
+function setTab(t){
+  document.querySelector('main').dataset.tab=t;
+  document.querySelectorAll('.sidetabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  try{localStorage.setItem('croche.tab',t)}catch(e){}
+}
+document.querySelectorAll('.sidetabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+try{setTab(localStorage.getItem('croche.tab')==='instr'?'instr':'cores')}catch(e){setTab('cores')}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G&&matchMedia('(min-width:861px)').matches)draw()},150)});
 
 /* ---------- tutorial ---------- */

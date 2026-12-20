@@ -16,33 +16,30 @@ button,select,input{font:inherit;color:inherit}
 main{max-width:1280px;margin:0 auto;padding:14px 14px 48px;display:flex;flex-direction:column;gap:14px}
 .col{display:contents}
 #srccard{order:1}#chartcard{order:2}#ctrl{order:3}
-.right>.card:nth-child(2){order:4}.right>.card:nth-child(3){order:5}
+#legendcard{order:4}#instrcard{order:5}.sidetabs{display:none}
 @media(min-width:861px){
-  /* PC: a página não rola. Controles rolam na própria coluna; o gráfico fica sempre visível ao lado. */
+  /* PC: a página não rola. Três colunas: controles | gráfico | painel lateral (abas Cores / Instruções). */
   body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  main{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;padding:14px 20px}
-  .col{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
-  .left{overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
-  #srccard,#chartcard,#ctrl,.right>.card{order:0}
+  main{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:330px minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr);gap:14px 16px;padding:14px 20px}
+  .right{display:contents}
+  .left{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
   .left>.card{flex:none}
-  #chartcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #srccard,#chartcard,#ctrl,#legendcard,#instrcard{order:0}
+  #chartcard{grid-column:2;grid-row:1/3;min-height:0;min-width:0;display:flex;flex-direction:column}
   #chartcard .chartwrap{flex:1;min-height:0;max-height:none}
-  .right>.card:not(#chartcard){flex:none}
-  .right{overflow-y:auto;overscroll-behavior:contain}
-  #chartcard .chartwrap{min-height:240px}
-  #chartcard>.hint{display:none}
   #chartcard .actions{margin-top:8px}
   #chartcard .actions .btn{min-height:42px}
-  .right>.card:not(#chartcard){padding:8px 14px}
-  .right>.card:not(#chartcard) h2{font-size:15px}
-  .right>.card:not(#chartcard)>.hint{display:none}
-  .right .legend{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:6px;padding-bottom:4px}
-  .right .li{flex:none;min-height:0;padding:3px 10px;width:210px}
-  .right .li .sw{width:30px;height:30px}
-  .right .li small{display:inline;font-size:12px}
-  .right .li small+small::before{content:" · "}
-  #instr{max-height:20vh}
-  details.card summary{min-height:36px;font-size:15px}
+  .sidetabs{grid-column:3;grid-row:1;display:flex;gap:6px}
+  .sidetabs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:650;cursor:pointer}
+  .sidetabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+  #legendcard,#instrcard{grid-column:3;grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain}
+  main[data-tab=instr] #legendcard{display:none}
+  main:not([data-tab=instr]) #instrcard{display:none}
+  #legendcard>h2{display:none}
+  #legendcard .legend{grid-template-columns:1fr;margin-top:0}
+  #instrcard{display:flex;flex-direction:column}
+  #instrcard>summary{display:none}
+  #instrcard #instr{flex:1;max-height:none;min-height:120px}
   .pinbtn{display:none}
 }
 
@@ -161,7 +158,6 @@ details.card+details.card{margin-top:0}
   #chartcard.pinned>.hint,#chartcard.pinned .actions{display:none}
   .pinbtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 }
-@media(min-width:861px){.right .li small:first-of-type{margin-left:8px}}
 @media(max-width:860px){
   #chartcard.pinned{padding:8px 10px}
   #chartcard.pinned .top{margin-bottom:6px;justify-content:flex-end}

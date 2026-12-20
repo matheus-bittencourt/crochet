@@ -97,7 +97,12 @@
       </div>
     </section>
 
-    <section class="card" aria-label="Legenda">
+    <div class="sidetabs" role="tablist" aria-label="Painel lateral">
+      <button type="button" role="tab" data-tab="cores" aria-selected="true">Cores</button>
+      <button type="button" role="tab" data-tab="instr" aria-selected="false">Instruções</button>
+    </div>
+
+    <section class="card" id="legendcard" aria-label="Legenda">
       <h2>Cores e quantidades <button class="qmark" type="button" data-help="cores" aria-label="Ajuda: cores e fio">?</button></h2>
       <div class="hint">Toque numa cor para trocá-la por outra (ex.: a cor do seu novelo).</div>
       <div class="legend" id="legend"></div>
