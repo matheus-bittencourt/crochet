@@ -139,12 +139,32 @@ const letter=i=>String.fromCharCode(65+i);
 const LABELS={w:'wv',k:'kv',c:'cv',lt:'ltv',sharp:'sharpv',clean:'cleanv',zoom:'zv'};
 const syncLabels=()=>{for(const [i,l] of Object.entries(LABELS))$(l).textContent=$(i).value};
 
+/* paleta genérica de cores comuns de fio (aproximada, não é de uma marca) */
+const YARN=[['Branco',255,255,255],['Cru',240,232,214],['Creme',245,230,190],['Bege',214,190,150],['Areia',194,164,120],['Marrom claro',160,110,70],['Marrom',110,70,45],['Marrom escuro',65,42,30],
+['Preto',20,20,20],['Cinza escuro',80,80,85],['Cinza',140,140,145],['Cinza claro',200,200,205],
+['Vermelho',200,30,40],['Vinho',120,20,40],['Bordô',90,15,35],['Terracota',180,85,60],['Coral',240,100,80],['Salmão',245,140,120],
+['Rosa choque',225,50,130],['Rosa',240,130,170],['Rosa claro',248,200,215],['Magenta',140,40,110],
+['Laranja',235,110,30],['Pêssego',250,190,140],['Amarelo',245,205,40],['Amarelo claro',250,235,150],['Mostarda',205,160,40],
+['Verde limão',170,205,60],['Verde claro',160,215,140],['Verde',60,150,70],['Verde musgo',110,120,50],['Verde oliva',150,160,100],['Verde escuro',25,85,50],
+['Turquesa',40,175,175],['Petróleo',25,90,110],['Azul bebê',190,220,240],['Azul claro',150,200,235],['Azul',50,100,200],['Azul royal',30,60,160],['Azul marinho',25,40,90],
+['Lavanda',215,200,235],['Lilás',180,150,210],['Roxo',110,50,150]];
+const YLAB=YARN.map(y=>toLab([y[1],y[2],y[3],255],1));
+const yarnName=c=>{const y=YARN.find(y=>y[1]===c[0]&&y[2]===c[1]&&y[3]===c[2]);return y?y[0]:''};
+function snapToYarn(r,w,h){
+  const map=r.pal.map(c=>{
+    const l=toLab([c[0],c[1],c[2],255],1);let b=0,bd=Infinity;
+    for(let j=0;j<YLAB.length;j++){const a=l[0]-YLAB[j][0],e=l[1]-YLAB[j][1],f=l[2]-YLAB[j][2],d=a*a+e*e+f*f;if(d<bd){bd=d;b=j}}
+    return b});
+  const idx=new Uint8Array(r.idx.length);
+  for(let i=0;i<idx.length;i++)idx[i]=map[r.idx[i]];
+  return compact(idx,YARN.map(y=>[y[1],y[2],y[3]]),YARN.length);
+}
 function convert(){
   if(!src)return;
   const keep=pendingEdits;pendingEdits=null;
   const cr=crop||fullRect(),w=+$('w').value,h=Math.max(1,Math.round(w*cr.h/cr.w/ratioY()));
   const isLine=$('line').checked;
-  $('k').disabled=isLine;$('lt').disabled=!isLine;$('clean').disabled=isLine;
+  $('ypal').disabled=isLine;$('k').disabled=isLine;$('lt').disabled=!isLine;$('clean').disabled=isLine;
   let r;
   if(isLine){
     const S=4,px=downscale(src,cr,w*S,h*S);
@@ -162,6 +182,7 @@ function convert(){
     r=kmeans(toLab(px,w*h),px,w*h,+$('k').value);
     const cl=+$('clean').value;
     if(cl)r=compact(cleanup(r.idx,w,h,r.pal.length,cl),r.pal,r.pal.length);
+    if($('ypal').checked)r=snapToYarn(r,w,h);
   }
   G={w,h,...r};G.orig=G.pal.map(c=>c.slice());
   if(keep&&keep.pal.length===G.pal.length){G.pal=keep.pal.map(c=>c.slice());if(keep.orig)G.orig=keep.orig.map(c=>c.slice())}
@@ -252,7 +273,7 @@ function legend(){
     const s=document.createElement('div');s.className='sw';s.style.background=`rgb(${c})`;
     s.style.color=lum(c)>150?'#000':'#fff';s.textContent=letter(k);
     const t=document.createElement('div');
-    t.append(hex(c).toUpperCase());
+    const nm=isEdited(k)?'':yarnName(c);t.append(nm?`${nm} · ${hex(c).toUpperCase()}`:hex(c).toUpperCase());
     const sm=document.createElement('small');const y=yarn(k);sm.textContent=`${G.counts[k]} pontos · ≈ ${fmtM(y.m)} m`;const sk=document.createElement('small');sk.textContent=`≈ ${fmtSk(y.sk)} novelo${y.sk>1?'s':''}`;
     t.append(sm,sk);d.append(s,t);el.append(d);
   });
@@ -268,7 +289,7 @@ function rowRuns(r){ // r = 1..h ; carreira 1 = base
 function instrText(){
   const {w,h}=G,out=[];
   out.push(`Gráfico ${w} × ${h} pontos, ${G.pal.length} cores. Carreira 1 = base.`);
-  G.pal.forEach((c,k)=>out.push(`  ${letter(k)} = ${hex(c).toUpperCase()}  (${G.counts[k]} pontos, ≈ ${fmtM(yarn(k).m)} m)`));
+  G.pal.forEach((c,k)=>out.push(`  ${letter(k)} = ${(!isEdited(k)&&yarnName(c)?yarnName(c)+' ':'')}${hex(c).toUpperCase()}  (${G.counts[k]} pontos, ≈ ${fmtM(yarn(k).m)} m)`));
   out.push(`Estimativa de fio: ${+$('yarnCm').value||4} cm por ponto + ${+$('yarnPct').value||0}% de margem.`);
   out.push('');
   for(let r=1;r<=h;r++){
@@ -335,11 +356,12 @@ $('copy').addEventListener('click',async()=>{
 
 /* ---------- configurações (localStorage) ---------- */
 const IDS=['w','k','c','sharp','clean','gauge','gaugeR','yarnCm','yarnPct','skein','mode','dir','zoom','lt'];
-const getSettings=()=>{const s={line:$('line').checked};IDS.forEach(i=>s[i]=$(i).value);return s};
+const getSettings=()=>{const s={line:$('line').checked,ypal:$('ypal').checked};IDS.forEach(i=>s[i]=$(i).value);return s};
 function applySettings(s){
   if(!s)return;
   IDS.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});
   if(s.line!=null)$('line').checked=!!s.line;
+  $('ypal').checked=!!s.ypal;
   syncLabels();
 }
 const saveSettings=()=>{try{localStorage.setItem('croche.settings',JSON.stringify(getSettings()))}catch(e){}};
@@ -513,6 +535,7 @@ let raf=0;
 const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(convert)};
 for(const i of['w','k','c','lt','sharp','clean'])$(i).addEventListener('input',()=>{$(LABELS[i]).textContent=$(i).value;later()});
 $('line').addEventListener('change',later);
+$('ypal').addEventListener('change',later);
 $('mode').addEventListener('change',()=>{draw();saveSettings()});
 $('dir').addEventListener('change',()=>{instructions();saveSettings();persist()});
 for(const i of['yarnCm','yarnPct','skein'])$(i).addEventListener('input',()=>{if(!G)return;legend();instructions();persist()});

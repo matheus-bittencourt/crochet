@@ -42,7 +42,9 @@
         <div class="field"><label for="w">Largura em pontos <b id="wv">40</b></label>
           <input type="range" id="w" min="10" max="200" value="40"><div class="hint" id="dims"></div></div>
         <div class="field"><label for="k">Número de cores <b id="kv">6</b></label>
-          <input type="range" id="k" min="2" max="26" value="6"><div class="hint">Menos cores = menos trocas de fio.</div></div>
+          <input type="range" id="k" min="2" max="26" value="6"><div class="hint">Menos cores = menos trocas de fio.</div>
+          <label class="check" style="margin-top:10px"><input type="checkbox" id="ypal"> Usar cores de fio comuns</label>
+          <div class="hint">Troca cada cor pela mais parecida de uma lista genérica de cores de fio, com nome (ex.: Vermelho, Azul marinho). Não é de uma marca: confira com os novelos que você tem.</div></div>
         <div class="field"><label class="check"><input type="checkbox" id="line"> Modo traço (desenho de linhas)</label>
           <label for="lt" style="margin-top:8px">Espessura do traço <b id="ltv">12</b></label>
           <input type="range" id="lt" min="3" max="60" value="12"><div class="hint">Mantém linhas finas como pontos contínuos em 2 cores. Aumente se a linha quebrar.</div></div>
