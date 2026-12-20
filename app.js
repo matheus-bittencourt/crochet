@@ -223,12 +223,19 @@ function drawChart(cv,cell,mode,legendToo,hl){
       const lx=m+(k%3)*colw,lyy=m*2+h*chh+14+Math.floor(k/3)*26;
       x.fillStyle=`rgb(${c})`;x.fillRect(lx,lyy-9,18,18);
       x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;x.strokeRect(lx+.5,lyy-8.5,18,18);
-      x.fillStyle='#222';x.fillText(`${letter(k)}  ${hex(c)}  (${G.counts[k]})`,lx+26,lyy+1);
+      x.fillStyle='#222';x.fillText(`${letter(k)}  ${hex(c)}  (${G.counts[k]} · ${fmtM(yarn(k).m)} m)`,lx+26,lyy+1);
     });
   }
 }
 function draw(){if(G)drawChart($('chart'),+$('zoom').value,$('mode').value,false,cur&&cur.row>0?cur.row:0)}
 
+function yarn(k){ // metros e novelos da cor k
+  const cm=+$('yarnCm').value||4,pct=+$('yarnPct').value||0,sk=+$('skein').value||100;
+  const m=G.counts[k]*cm*(1+pct/100)/100;
+  return{m,sk:Math.max(1,Math.ceil(m/sk*10)/10)};
+}
+const fmtM=m=>m<10?m.toFixed(1).replace('.',','):Math.round(m);
+const fmtSk=n=>String(n).replace('.',',');
 function legend(){
   const el=$('legend');el.textContent='';
   G.pal.forEach((c,k)=>{
@@ -237,8 +244,8 @@ function legend(){
     s.style.color=lum(c)>150?'#000':'#fff';s.textContent=letter(k);
     const t=document.createElement('div');
     t.append(hex(c).toUpperCase());
-    const sm=document.createElement('small');sm.textContent=`${G.counts[k]} pontos`;
-    t.append(sm);d.append(s,t);el.append(d);
+    const sm=document.createElement('small');const y=yarn(k);sm.textContent=`${G.counts[k]} pontos · ≈ ${fmtM(y.m)} m`;const sk=document.createElement('small');sk.textContent=`≈ ${fmtSk(y.sk)} novelo${y.sk>1?'s':''}`;
+    t.append(sm,sk);d.append(s,t);el.append(d);
   });
 }
 function rowRuns(r){ // r = 1..h ; carreira 1 = base
@@ -252,7 +259,8 @@ function rowRuns(r){ // r = 1..h ; carreira 1 = base
 function instrText(){
   const {w,h}=G,out=[];
   out.push(`Gráfico ${w} × ${h} pontos, ${G.pal.length} cores. Carreira 1 = base.`);
-  G.pal.forEach((c,k)=>out.push(`  ${letter(k)} = ${hex(c).toUpperCase()}  (${G.counts[k]} pontos)`));
+  G.pal.forEach((c,k)=>out.push(`  ${letter(k)} = ${hex(c).toUpperCase()}  (${G.counts[k]} pontos, ≈ ${fmtM(yarn(k).m)} m)`));
+  out.push(`Estimativa de fio: ${+$('yarnCm').value||4} cm por ponto + ${+$('yarnPct').value||0}% de margem.`);
   out.push('');
   for(let r=1;r<=h;r++){
     const {runs,back}=rowRuns(r);
@@ -317,7 +325,7 @@ $('copy').addEventListener('click',async()=>{
 });
 
 /* ---------- configurações (localStorage) ---------- */
-const IDS=['w','k','c','sharp','clean','gauge','gaugeR','mode','dir','zoom','lt'];
+const IDS=['w','k','c','sharp','clean','gauge','gaugeR','yarnCm','yarnPct','skein','mode','dir','zoom','lt'];
 const getSettings=()=>{const s={line:$('line').checked};IDS.forEach(i=>s[i]=$(i).value);return s};
 function applySettings(s){
   if(!s)return;
@@ -497,6 +505,7 @@ for(const i of['w','k','c','lt','sharp','clean'])$(i).addEventListener('input',(
 $('line').addEventListener('change',later);
 $('mode').addEventListener('change',()=>{draw();saveSettings()});
 $('dir').addEventListener('change',()=>{instructions();saveSettings();persist()});
+for(const i of['yarnCm','yarnPct','skein'])$(i).addEventListener('input',()=>{if(!G)return;legend();instructions();persist()});
 for(const i of['gauge','gaugeR'])$(i).addEventListener('change',()=>{later()});
 $('zin').addEventListener('click',()=>setZoom(+$('zoom').value+3));
 $('zout').addEventListener('click',()=>setZoom(+$('zoom').value-3));
