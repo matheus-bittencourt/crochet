@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gráfico de crochê</title>
+<meta name="description" content="Transforme uma imagem em gráfico de crochê (graphghan, tapeçaria) com instruções carreira por carreira. Tudo roda no seu aparelho.">
+<meta name="theme-color" content="#b5483a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="appbar">
+  <h1>Gráfico de crochê</h1>
+  <button class="btn sec sm" id="projbtn" type="button">Projetos</button>
+</header>
+
+<main>
+  <div class="col left">
+    <section class="card" id="srccard" aria-label="Imagem">
+      <div class="row">
+        <button class="btn" id="pick" type="button">Galeria</button>
+        <button class="btn sec" id="cam" type="button">Câmera</button>
+      </div>
+      <div class="drop" id="drop">ou arraste uma imagem para cá</div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="filecam" accept="image/*" capture="environment" hidden>
+      <div class="hint" id="srcname">Exemplo carregado: coração</div>
+      <div class="field" id="cropbox" hidden>
+        <label>Recorte <button class="btn sec sm" id="cropclear" type="button">limpar</button></label>
+        <canvas id="crop"></canvas>
+        <div class="hint">Arraste sobre a imagem para focar numa parte (ex.: o rosto).</div>
+      </div>
+    </section>
+
+    <section class="card" id="ctrl" aria-label="Ajustes">
+      <details open>
+        <summary>Tamanho e cores</summary>
+        <div class="field"><label for="w">Largura em pontos <b id="wv">40</b></label>
+          <input type="range" id="w" min="10" max="200" value="40"><div class="hint" id="dims"></div></div>
+        <div class="field"><label for="k">Número de cores <b id="kv">6</b></label>
+          <input type="range" id="k" min="2" max="26" value="6"><div class="hint">Menos cores = menos trocas de fio.</div></div>
+        <div class="field"><label class="check"><input type="checkbox" id="line"> Modo traço (desenho de linhas)</label>
+          <label for="lt" style="margin-top:8px">Espessura do traço <b id="ltv">12</b></label>
+          <input type="range" id="lt" min="3" max="60" value="12"><div class="hint">Mantém linhas finas como pontos contínuos em 2 cores. Aumente se a linha quebrar.</div></div>
+        <div class="field"><label for="gauge">Pontos em 10 cm</label>
+          <input type="number" id="gauge" inputmode="numeric" min="4" max="40" value="14"><div class="hint" id="size"></div></div>
+      </details>
+      <details>
+        <summary>Ajustes finos</summary>
+        <div class="field"><label for="c">Contraste <b id="cv">0</b></label>
+          <input type="range" id="c" min="-50" max="50" value="0"></div>
+        <div class="field"><label for="sharp">Nitidez <b id="sharpv">0</b></label>
+          <input type="range" id="sharp" min="0" max="100" value="0"><div class="hint">Ajuda a manter olhos e boca em fotos.</div></div>
+        <div class="field"><label for="clean">Limpar pontos soltos <b id="cleanv">1</b></label>
+          <input type="range" id="clean" min="0" max="3" value="1"><div class="hint">Remove pontos isolados que dão trabalho sem valor.</div></div>
+        <div class="field"><label for="mode">Exibição</label>
+          <select id="mode"><option value="both">Cores + letras</option><option value="color">Só cores</option><option value="letters">Só letras (imprimir em P&amp;B)</option></select></div>
+        <div class="field"><label for="dir">Carreira 1 (base)</label>
+          <select id="dir"><option value="rtl">Direita → esquerda (destros)</option><option value="ltr">Esquerda → direita (canhotos)</option></select></div>
+      </details>
+      <button class="btn sec block" id="save" type="button">Salvar projeto</button>
+    </section>
+  </div>
+
+  <div class="col right">
+    <section class="card" id="chartcard" aria-label="Gráfico">
+      <div class="top"><h2>Gráfico</h2>
+        <div class="row">
+          <button class="btn sec icon" id="zout" type="button" aria-label="Diminuir zoom">−</button>
+          <button class="btn sec icon" id="zfit" type="button" aria-label="Ajustar à tela">⤢</button>
+          <button class="btn sec icon" id="zin" type="button" aria-label="Aumentar zoom">+</button>
+        </div></div>
+      <input type="range" id="zoom" min="3" max="40" value="18" hidden><span id="zv" hidden>18</span>
+      <div class="chartwrap" id="chartwrap"><canvas id="chart"></canvas></div>
+      <div class="hint">Carreira 1 é a de baixo. Linhas grossas marcam grupos de 10. Use dois dedos para ampliar.</div>
+      <div class="row actions">
+        <button class="btn" id="rowbtn" type="button">▶ Modo carreira</button>
+        <button class="btn sec" id="dlpng" type="button">Compartilhar PNG</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Legenda">
+      <h2>Cores e quantidades</h2>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="card" aria-label="Instruções">
+      <div class="top"><h2>Instruções carreira por carreira</h2>
+        <div class="row"><button class="btn sec sm" id="copy" type="button">Copiar</button><button class="btn sec sm" id="dltxt" type="button">Compartilhar TXT</button></div></div>
+      <div class="hint">Ex.: “5 A, 3 B” = 5 pontos da cor A, depois 3 da cor B. A seta mostra o sentido de leitura.</div>
+      <pre id="instr"></pre>
+    </section>
+  </div>
+</main>
+
+<!-- Modo carreira -->
+<div class="rm" id="rm" hidden role="dialog" aria-modal="true" aria-label="Modo carreira">
+  <div class="rm-bar">
+    <button class="btn sec sm" id="rmclose" type="button">✕ Fechar</button>
+    <label class="rm-jump">Ir para <input type="number" id="rmjump" inputmode="numeric" min="1"></label>
+  </div>
+  <div class="rm-body">
+    <div class="rm-title"><span id="rmnum"></span><span class="rm-of" id="rmof"></span></div>
+    <div class="rm-dir" id="rmdir"></div>
+    <div class="rm-prog"><i id="rmprog"></i></div>
+    <div class="rm-strip"><canvas id="rstrip"></canvas></div>
+    <div class="rm-runs" id="rmruns"></div>
+    <div class="hint rm-tip" id="rmtip">Toque num grupo para marcar como feito.</div>
+    <div class="rm-next" id="rmnext"></div>
+  </div>
+  <div class="rm-foot">
+    <button class="btn sec big" id="rmprev" type="button">← Voltar</button>
+    <button class="btn big" id="rmnextbtn" type="button">Próxima ✓</button>
+  </div>
+</div>
+
+<dialog id="projdlg">
+  <div class="top"><h2>Projetos salvos</h2><button class="btn sec sm" id="projclose" type="button">Fechar</button></div>
+  <div id="projlist"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
