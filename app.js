@@ -615,10 +615,28 @@ $('rmprev').addEventListener('click',()=>setRow(RM.row-1));
 $('rmnextbtn').addEventListener('click',()=>setRow(RM.row+1));
 $('rmjump').addEventListener('change',e=>{const n=parseInt(e.target.value,10);if(n)setRow(n)});
 
+/* ---------- tutorial ---------- */
+function openHelp(topic){
+  const d=$('helpdlg');
+  d.querySelectorAll('details').forEach(x=>x.open=false);
+  const t=topic&&d.querySelector(`details[data-t="${topic}"]`);
+  if(t)t.open=true;
+  if(!d.open)d.showModal();
+  d.scrollTop=0;
+  if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),30);
+  try{localStorage.setItem('croche.help','1')}catch(e){}
+}
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-help]');
+  if(q){e.preventDefault();e.stopPropagation();openHelp(q.dataset.help)}
+});
+$('helpclose').addEventListener('click',()=>$('helpdlg').close());
+
 /* ---------- início ---------- */
 try{applySettings(JSON.parse(localStorage.getItem('croche.settings')||'null'))}catch(e){}
 syncLabels();
 setSource(sample(),'Exemplo: coração (envie sua imagem)');
+try{if(!localStorage.getItem('croche.help'))setTimeout(()=>openHelp('comecar'),600)}catch(e){}
 window.__test={convert,get G(){return G},instrText,get cur(){return cur}};
 
 if('serviceWorker' in navigator){

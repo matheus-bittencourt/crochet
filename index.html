@@ -15,7 +15,7 @@
 
 <header class="appbar">
   <h1>Gráfico de crochê</h1>
-  <button class="btn sec sm" id="projbtn" type="button">Projetos</button>
+  <div class="row"><button class="btn sec sm" type="button" data-help="">? Tutorial</button><button class="btn sec sm" id="projbtn" type="button">Projetos</button></div>
 </header>
 
 <main>
@@ -30,7 +30,7 @@
       <input type="file" id="filecam" accept="image/*" capture="environment" hidden>
       <div class="hint" id="srcname">Exemplo carregado: coração</div>
       <div class="field" id="cropbox" hidden>
-        <label>Recorte <button class="btn sec sm" id="cropclear" type="button">limpar</button></label>
+        <label><span>Recorte <button class="qmark" type="button" data-help="imagem" aria-label="Ajuda: recorte">?</button></span> <button class="btn sec sm" id="cropclear" type="button">limpar</button></label>
         <canvas id="crop"></canvas>
         <div class="hint">Arraste sobre a imagem para focar numa parte (ex.: o rosto).</div>
       </div>
@@ -45,12 +45,12 @@
           <input type="range" id="k" min="2" max="26" value="6"><div class="hint">Menos cores = menos trocas de fio.</div>
           <label class="check" style="margin-top:10px"><input type="checkbox" id="ypal"> Usar cores de fio comuns</label>
           <div class="hint">Troca cada cor pela mais parecida de uma lista genérica de cores de fio, com nome (ex.: Vermelho, Azul marinho). Não é de uma marca: confira com os novelos que você tem.</div></div>
-        <div class="field"><label class="check"><input type="checkbox" id="line"> Modo traço (desenho de linhas)</label>
+        <div class="field"><label class="check"><input type="checkbox" id="line"> Modo traço (desenho de linhas) <button class="qmark" type="button" data-help="traco" aria-label="Ajuda: modo traço">?</button></label>
           <label for="lt" style="margin-top:8px">Espessura do traço <b id="ltv">12</b></label>
           <input type="range" id="lt" min="3" max="60" value="12"><div class="hint">Mantém linhas finas como pontos contínuos em 2 cores. Aumente se a linha quebrar.</div></div>
         <div class="field"><label for="gauge">Pontos em 10 cm</label>
           <input type="number" id="gauge" inputmode="numeric" min="4" max="40" value="14"></div>
-        <div class="field"><label for="gaugeR">Carreiras em 10 cm</label>
+        <div class="field"><label for="gaugeR"><span>Carreiras em 10 cm <button class="qmark" type="button" data-help="proporcao" aria-label="Ajuda: proporção do ponto">?</button></span></label>
           <input type="number" id="gaugeR" inputmode="numeric" min="4" max="60" value="16"><div class="hint">O ponto baixo é mais largo que alto: meça uma amostra e informe os dois números. A altura do gráfico se ajusta. <span id="size"></span></div></div>
       </details>
       <details>
@@ -81,7 +81,7 @@
 
   <div class="col right">
     <section class="card" id="chartcard" aria-label="Gráfico">
-      <div class="top"><h2>Gráfico</h2>
+      <div class="top"><h2>Gráfico <button class="qmark" type="button" data-help="grafico" aria-label="Ajuda: ler o gráfico">?</button></h2>
         <div class="row">
           <button class="btn sec icon" id="zout" type="button" aria-label="Diminuir zoom">−</button>
           <button class="btn sec icon" id="zfit" type="button" aria-label="Ajustar à tela">⤢</button>
@@ -97,7 +97,7 @@
     </section>
 
     <section class="card" aria-label="Legenda">
-      <h2>Cores e quantidades</h2>
+      <h2>Cores e quantidades <button class="qmark" type="button" data-help="cores" aria-label="Ajuda: cores e fio">?</button></h2>
       <div class="hint">Toque numa cor para trocá-la por outra (ex.: a cor do seu novelo).</div>
       <div class="legend" id="legend"></div>
     </section>
@@ -115,6 +115,7 @@
 <div class="rm" id="rm" hidden role="dialog" aria-modal="true" aria-label="Modo carreira">
   <div class="rm-bar">
     <button class="btn sec sm" id="rmclose" type="button">✕ Fechar</button>
+    <button class="qmark" type="button" data-help="carreira" aria-label="Ajuda: modo carreira">?</button>
     <label class="rm-jump">Ir para <input type="number" id="rmjump" inputmode="numeric" min="1"></label>
   </div>
   <div class="rm-body">
@@ -135,6 +136,99 @@
 <dialog id="projdlg">
   <div class="top"><h2>Projetos salvos</h2><button class="btn sec sm" id="projclose" type="button">Fechar</button></div>
   <div id="projlist"></div>
+</dialog>
+
+<dialog id="helpdlg" class="help">
+  <div class="top"><h2>Tutorial</h2><button class="btn sec sm" id="helpclose" type="button">Fechar</button></div>
+  <p class="hint">Toque num assunto para abrir. Em qualquer tela, o botão <b>?</b> abre a ajuda daquele ponto.</p>
+
+  <details data-t="comecar"><summary>1. Como começar</summary>
+    <ol>
+      <li>Toque em <b>Galeria</b> para escolher uma foto ou desenho, ou em <b>Câmera</b> para tirar uma foto agora.</li>
+      <li>O gráfico aparece logo abaixo. Cada quadradinho é <b>um ponto baixo</b>.</li>
+      <li>Ajuste o tamanho e as cores até gostar do resultado (veja os próximos assuntos).</li>
+      <li>Quando estiver bom, toque em <b>▶ Modo carreira</b> e comece a crochetar.</li>
+    </ol>
+    <p><b>Dica:</b> imagens com poucas cores e contornos fortes (desenhos, arte pop, ícones) viram gráficos melhores que fotos escuras ou muito detalhadas.</p>
+  </details>
+
+  <details data-t="imagem"><summary>2. Recorte: focar numa parte da imagem</summary>
+    <p>Com a imagem aberta, <b>arraste o dedo sobre a prévia</b> para marcar a parte que você quer (por exemplo, só o rosto). O gráfico é refeito só com essa parte.</p>
+    <p>Para voltar à imagem inteira, toque em <b>limpar</b>.</p>
+  </details>
+
+  <details data-t="tamanho"><summary>3. Tamanho e número de cores</summary>
+    <ul>
+      <li><b>Largura em pontos:</b> quantos pontos tem cada carreira. Mais pontos = mais detalhe e mais trabalho. Para começar, de 40 a 70.</li>
+      <li><b>Número de cores:</b> menos cores = menos trocas de fio. Para começar, de 6 a 10.</li>
+      <li>Em <b>Ajustes finos</b>: <b>Contraste</b> e <b>Nitidez</b> ajudam a manter olhos e boca em fotos; <b>Limpar pontos soltos</b> tira pontinhos isolados que dão trabalho sem valor.</li>
+      <li><b>Carreira 1 (base)</b> escolhe o sentido de quem crocheta: destros começam da direita para a esquerda, canhotos da esquerda para a direita.</li>
+    </ul>
+  </details>
+
+  <details data-t="traco"><summary>4. Modo traço (desenhos de linhas)</summary>
+    <p>Para desenhos feitos só de linhas finas. O app usa 2 cores (fundo e traço) e mantém a linha contínua. Ele liga sozinho quando a imagem parece um desenho de linhas.</p>
+    <p>Se a linha ficar quebrada, aumente a <b>Espessura do traço</b>.</p>
+  </details>
+
+  <details data-t="grafico"><summary>5. Como ler o gráfico</summary>
+    <ul>
+      <li><b>A carreira 1 é a de baixo.</b> Os números nas bordas contam as carreiras e os pontos.</li>
+      <li>Cada cor tem uma <b>letra</b> (A, B, C...). A legenda abaixo do gráfico diz qual letra é qual cor.</li>
+      <li>As <b>linhas grossas</b> marcam grupos de 10 pontos e de 10 carreiras, para você não se perder.</li>
+      <li>Use os botões <b>− ⤢ +</b> ou <b>dois dedos</b> (pinça) para ampliar. O botão <b>⤢</b> encaixa o gráfico inteiro na tela.</li>
+      <li>Em <b>Ajustes finos → Exibição</b>, escolha ver cores e letras, só cores, ou só letras (para imprimir em preto e branco).</li>
+    </ul>
+    <p><b>Instruções por carreira:</b> “5 A, 3 B” quer dizer 5 pontos da cor A e depois 3 da cor B. A seta (← ou →) mostra o sentido de leitura, que troca a cada carreira.</p>
+  </details>
+
+  <details data-t="proporcao"><summary>6. Tamanho real e proporção do ponto</summary>
+    <p>O ponto baixo é <b>mais largo que alto</b>. Para a peça sair com o formato da imagem, informe a sua amostra:</p>
+    <ol>
+      <li>Faça um quadrado de amostra com o seu fio e a sua agulha.</li>
+      <li>Meça quantos <b>pontos</b> cabem em 10 cm e quantas <b>carreiras</b> cabem em 10 cm.</li>
+      <li>Digite os dois números em <b>Pontos em 10 cm</b> e <b>Carreiras em 10 cm</b>.</li>
+    </ol>
+    <p>O app ajusta a altura do gráfico e mostra o <b>tamanho aproximado</b> da peça em centímetros. Se quiser o gráfico quadrado, coloque o mesmo número nos dois.</p>
+  </details>
+
+  <details data-t="cores"><summary>7. Cores, fio e trocar uma cor</summary>
+    <ul>
+      <li><b>Trocar uma cor:</b> toque nela em “Cores e quantidades” e escolha outra (por exemplo, a do novelo que você tem em casa). A troca vale no gráfico, nas instruções e no modo carreira. Toque em <b>Restaurar cor original</b> para desfazer.</li>
+      <li><b>Usar cores de fio comuns:</b> em “Tamanho e cores”, troca cada cor pela mais parecida de uma lista genérica, com nome (Vermelho, Azul marinho...). Não é de uma marca: confira com os novelos que você tem.</li>
+      <li><b>Estimativa de fio:</b> cada cor mostra os metros e os novelos aproximados. Ajuste em <b>Fio</b>: fio por ponto (para medir, faça 10 pontos, desfaça e meça), margem de segurança e metros por novelo (está na etiqueta). É uma estimativa: compre um pouco a mais.</li>
+    </ul>
+    <p><b>Atenção:</b> se você mudar o tamanho, o número de cores ou o recorte, o gráfico é refeito e as cores trocadas voltam ao original. Troque as cores por último.</p>
+  </details>
+
+  <details data-t="carreira"><summary>8. Modo carreira: crochetar uma carreira por vez</summary>
+    <ul>
+      <li>Toque em <b>▶ Modo carreira</b>. A tela mostra a carreira atual em letras grandes, o sentido (← ou →) e os grupos de pontos, por exemplo “10 A”, “6 F”.</li>
+      <li>Toque num grupo para <b>marcar como feito</b>.</li>
+      <li>Ao terminar a carreira, toque em <b>Próxima ✓</b>. Para corrigir, <b>← Voltar</b>. Para pular, use <b>Ir para</b>.</li>
+      <li>A faixa colorida mostra a carreira atual em destaque e as vizinhas.</li>
+      <li>A <b>tela fica ligada</b> enquanto você usa o modo carreira.</li>
+      <li>O app <b>lembra onde você parou</b>. Pode fechar e voltar depois.</li>
+    </ul>
+  </details>
+
+  <details data-t="projetos"><summary>9. Projetos salvos e compartilhar</summary>
+    <ul>
+      <li>Ao escolher uma imagem, o projeto é <b>salvo sozinho</b> neste aparelho, com as suas configurações e a carreira em que você está.</li>
+      <li>Toque em <b>Projetos</b> (no alto) para abrir, renomear ou excluir.</li>
+      <li><b>Compartilhar PNG</b> envia o gráfico com a legenda; <b>Compartilhar TXT</b> envia as instruções escritas. Dá para mandar por WhatsApp, e-mail ou salvar.</li>
+      <li>Os projetos ficam só neste aparelho. Nada é enviado para a internet.</li>
+    </ul>
+  </details>
+
+  <details data-t="instalar"><summary>10. Instalar no celular e usar sem internet</summary>
+    <ol>
+      <li>No <b>Chrome</b>, abra o endereço do app.</li>
+      <li>Toque nos três pontinhos <b>⋮</b> e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li>
+      <li>O ícone aparece na tela inicial. Depois da primeira visita, ele abre em tela cheia e funciona <b>sem internet</b>.</li>
+    </ol>
+    <p>Quando sair uma versão nova, o app baixa sozinho. Feche e abra de novo para usá-la.</p>
+  </details>
 </dialog>
 
 <dialog id="colordlg">
