@@ -615,6 +615,17 @@ $('rmprev').addEventListener('click',()=>setRow(RM.row-1));
 $('rmnextbtn').addEventListener('click',()=>setRow(RM.row+1));
 $('rmjump').addEventListener('change',e=>{const n=parseInt(e.target.value,10);if(n)setRow(n)});
 
+/* ---------- fixar gráfico (celular) e layout do PC ---------- */
+$('pin').addEventListener('click',()=>{
+  const on=$('chartcard').classList.toggle('pinned');
+  $('pin').setAttribute('aria-pressed',on);
+  try{localStorage.setItem('croche.pin',on?'1':'')}catch(e){}
+  if(on)$('chartcard').scrollIntoView({block:'start'});
+});
+try{if(localStorage.getItem('croche.pin')){$('chartcard').classList.add('pinned');$('pin').setAttribute('aria-pressed','true')}}catch(e){}
+if(matchMedia('(min-width:861px)').matches)$('instrcard').open=false; // no PC, instruções recolhidas para o gráfico ter espaço
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G&&matchMedia('(min-width:861px)').matches)draw()},150)});
+
 /* ---------- tutorial ---------- */
 function openHelp(topic){
   const d=$('helpdlg');

@@ -83,6 +83,7 @@
     <section class="card" id="chartcard" aria-label="Gráfico">
       <div class="top"><h2>Gráfico <button class="qmark" type="button" data-help="grafico" aria-label="Ajuda: ler o gráfico">?</button></h2>
         <div class="row">
+          <button class="btn sec icon pinbtn" id="pin" type="button" aria-pressed="false" aria-label="Fixar o gráfico no topo da tela">📌</button>
           <button class="btn sec icon" id="zout" type="button" aria-label="Diminuir zoom">−</button>
           <button class="btn sec icon" id="zfit" type="button" aria-label="Ajustar à tela">⤢</button>
           <button class="btn sec icon" id="zin" type="button" aria-label="Aumentar zoom">+</button>
@@ -102,12 +103,12 @@
       <div class="legend" id="legend"></div>
     </section>
 
-    <section class="card" aria-label="Instruções">
-      <div class="top"><h2>Instruções carreira por carreira</h2>
-        <div class="row"><button class="btn sec sm" id="copy" type="button">Copiar</button><button class="btn sec sm" id="dltxt" type="button">Compartilhar TXT</button></div></div>
+    <details class="card" id="instrcard" open>
+      <summary>Instruções carreira por carreira</summary>
+      <div class="row" style="margin-top:6px"><button class="btn sec sm" id="copy" type="button">Copiar</button><button class="btn sec sm" id="dltxt" type="button">Compartilhar TXT</button></div>
       <div class="hint">Ex.: “5 A, 3 B” = 5 pontos da cor A, depois 3 da cor B. A seta mostra o sentido de leitura.</div>
       <pre id="instr"></pre>
-    </section>
+    </details>
   </div>
 </main>
 
