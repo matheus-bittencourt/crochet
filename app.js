@@ -632,6 +632,48 @@ document.querySelectorAll('.sidetabs button').forEach(b=>b.addEventListener('cli
 try{setTab(localStorage.getItem('croche.tab')==='instr'?'instr':'cores')}catch(e){setTab('cores')}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G&&matchMedia('(min-width:861px)').matches)draw()},150)});
 
+/* ---------- largura das colunas (PC) ---------- */
+(()=>{
+  const main=document.querySelector('main'),LIM={c1:[260,560,330],c3:[240,560,320]},MIN_CHART=380;
+  let cols={};try{cols=JSON.parse(localStorage.getItem('croche.cols')||'{}')||{}}catch(e){}
+  const clamp=(k,v)=>{
+    const [lo,hi]=LIM[k],other=k==='c1'?(cols.c3||LIM.c3[2]):(cols.c1||LIM.c1[2]);
+    const room=main.clientWidth-40-32-other-MIN_CHART; // largura que sobra sem espremer o gráfico
+    return Math.round(Math.max(lo,Math.min(hi,room,v)));
+  };
+  const apply=()=>{
+    for(const k of['c1','c3']){if(cols[k])main.style.setProperty('--'+k,cols[k]+'px');else main.style.removeProperty('--'+k)}
+  };
+  const save=()=>{try{localStorage.setItem('croche.cols',JSON.stringify(cols))}catch(e){}};
+  const cur=k=>cols[k]||document.querySelector(k==='c1'?'.left':'#legendcard,#instrcard')?.getBoundingClientRect().width||LIM[k][2];
+  function setup(el,k,dir){
+    let x0=0,w0=0;
+    el.addEventListener('pointerdown',e=>{
+      x0=e.clientX;w0=Math.round(k==='c1'?document.querySelector('.left').getBoundingClientRect().width:document.querySelector('.sidetabs').getBoundingClientRect().width);
+      el.setPointerCapture(e.pointerId);el.classList.add('drag');document.body.classList.add('resizing');e.preventDefault();
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!el.classList.contains('drag'))return;
+      cols[k]=clamp(k,w0+dir*(e.clientX-x0));apply();
+    });
+    const end=()=>{if(!el.classList.contains('drag'))return;el.classList.remove('drag');document.body.classList.remove('resizing');save();if(G)draw()};
+    el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+    el.addEventListener('dblclick',()=>{delete cols[k];apply();save()});
+    el.addEventListener('keydown',e=>{
+      const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+      if(!d&&e.key!=='Home')return;e.preventDefault();
+      if(e.key==='Home'){delete cols[k]}else{
+        const w=k==='c1'?document.querySelector('.left').getBoundingClientRect().width:document.querySelector('.sidetabs').getBoundingClientRect().width;
+        cols[k]=clamp(k,Math.round(w)+dir*d*24);
+      }
+      apply();save();
+    });
+  }
+  setup($('rz1'),'c1',1);setup($('rz2'),'c3',-1);
+  apply();
+  addEventListener('resize',()=>{let ch=false;for(const k of['c1','c3'])if(cols[k]){const v=clamp(k,cols[k]);if(v!==cols[k]){cols[k]=v;ch=true}}if(ch)apply()});
+})();
+
 /* ---------- tutorial ---------- */
 function openHelp(topic){
   const d=$('helpdlg');
