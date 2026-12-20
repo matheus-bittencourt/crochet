@@ -96,6 +96,7 @@
 
     <section class="card" aria-label="Legenda">
       <h2>Cores e quantidades</h2>
+      <div class="hint">Toque numa cor para trocá-la por outra (ex.: a cor do seu novelo).</div>
       <div class="legend" id="legend"></div>
     </section>
 
@@ -132,6 +133,13 @@
 <dialog id="projdlg">
   <div class="top"><h2>Projetos salvos</h2><button class="btn sec sm" id="projclose" type="button">Fechar</button></div>
   <div id="projlist"></div>
+</dialog>
+
+<dialog id="colordlg">
+  <div class="top"><h2 id="cname">Cor</h2><button class="btn sec sm" id="cclose" type="button">Fechar</button></div>
+  <input type="color" id="cpick" aria-label="Escolher cor">
+  <button class="btn sec block" id="creset" type="button">Restaurar cor original</button>
+  <div class="hint">A troca vale para o gráfico, as instruções e o modo carreira. Se você mudar tamanho, cores ou recorte, o gráfico é refeito e as trocas voltam ao original.</div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

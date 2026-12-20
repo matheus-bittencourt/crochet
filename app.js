@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let src=null,G=null,crop=null,cur=null; // cur = projeto aberto {id,name,blob,row}
+let src=null,G=null,crop=null,cur=null,pendingEdits=null; // cur = projeto aberto {id,name,blob,row}
 const MAXSIDE=1600;
 
 /* ---------- algoritmo (igual ao da versão web) ---------- */
@@ -141,6 +141,7 @@ const syncLabels=()=>{for(const [i,l] of Object.entries(LABELS))$(l).textContent
 
 function convert(){
   if(!src)return;
+  const keep=pendingEdits;pendingEdits=null;
   const cr=crop||fullRect(),w=+$('w').value,h=Math.max(1,Math.round(w*cr.h/cr.w/ratioY()));
   const isLine=$('line').checked;
   $('k').disabled=isLine;$('lt').disabled=!isLine;$('clean').disabled=isLine;
@@ -162,7 +163,8 @@ function convert(){
     const cl=+$('clean').value;
     if(cl)r=compact(cleanup(r.idx,w,h,r.pal.length,cl),r.pal,r.pal.length);
   }
-  G={w,h,...r};
+  G={w,h,...r};G.orig=G.pal.map(c=>c.slice());
+  if(keep&&keep.pal.length===G.pal.length){G.pal=keep.pal.map(c=>c.slice());if(keep.orig)G.orig=keep.orig.map(c=>c.slice())}
   if(cur&&cur.row>G.h+1)cur.row=G.h+1;
   $('dims').textContent=`${w} × ${h} pontos (${w*h} no total)`;
   draw();legend();instructions();size();persist();
@@ -236,10 +238,17 @@ function yarn(k){ // metros e novelos da cor k
 }
 const fmtM=m=>m<10?m.toFixed(1).replace('.',','):Math.round(m);
 const fmtSk=n=>String(n).replace('.',',');
+const isEdited=k=>G.pal[k].some((v,i)=>v!==G.orig[k][i]);
+let ck=-1;
+function openColor(k){ck=k;$('cname').textContent='Cor '+letter(k);$('cpick').value=hex(G.pal[k]);$('colordlg').showModal()}
+function setColor(k,c){G.pal[k]=c;draw();legend();instructions();persist()}
+$('cpick').addEventListener('input',e=>{const v=e.target.value;setColor(ck,[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)))});
+$('creset').addEventListener('click',()=>{setColor(ck,G.orig[ck].slice());$('cpick').value=hex(G.orig[ck])});
+$('cclose').addEventListener('click',()=>$('colordlg').close());
 function legend(){
   const el=$('legend');el.textContent='';
   G.pal.forEach((c,k)=>{
-    const d=document.createElement('div');d.className='li';
+    const d=document.createElement('button');d.type='button';d.className='li'+(isEdited(k)?' edited':'');d.onclick=()=>openColor(k);d.setAttribute('aria-label',`Trocar a cor ${letter(k)}`);
     const s=document.createElement('div');s.className='sw';s.style.background=`rgb(${c})`;
     s.style.color=lum(c)>150?'#000':'#fff';s.textContent=letter(k);
     const t=document.createElement('div');
@@ -366,7 +375,7 @@ function persist(){
   clearTimeout(pt);
   pt=setTimeout(()=>{
     if(!cur||!G)return;
-    dbPut({id:cur.id,name:cur.name,updated:Date.now(),blob:cur.blob,settings:getSettings(),crop,row:cur.row||0,w:G.w,h:G.h,thumb:thumb()}).catch(()=>{});
+    dbPut({id:cur.id,name:cur.name,updated:Date.now(),blob:cur.blob,settings:getSettings(),crop,row:cur.row||0,w:G.w,h:G.h,thumb:thumb(),edits:G.pal.some((c,k)=>isEdited(k))?{pal:G.pal.map(c=>c.slice()),orig:G.orig.map(c=>c.slice())}:null}).catch(()=>{});
   },500);
 }
 async function ensureProject(name){
@@ -387,6 +396,7 @@ async function openProject(id){
     c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(u);
     applySettings(p.settings);
     cur={id:p.id,name:p.name,blob:p.blob,row:p.row||0};
+    pendingEdits=p.edits||null;
     setSource(c,p.name,{crop:p.crop,keep:true});
     $('projdlg').close();toast('Projeto aberto');
   };
