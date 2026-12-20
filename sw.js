@@ -1,5 +1,5 @@
 // Aumente VERSION a cada publicação para o app dos usuários atualizar.
-const VERSION='9';
+const VERSION='10';
 const CACHE='croche-v'+VERSION;
 const FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png'];
 

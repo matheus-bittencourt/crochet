@@ -188,7 +188,7 @@ function convert(){
   if(keep&&keep.pal.length===G.pal.length){G.pal=keep.pal.map(c=>c.slice());if(keep.orig)G.orig=keep.orig.map(c=>c.slice())}
   if(cur&&cur.row>G.h+1)cur.row=G.h+1;
   $('dims').textContent=`${w} × ${h} pontos (${w*h} no total)`;
-  draw();legend();instructions();size();persist();
+  (fitMode?fitZoom:draw)();legend();instructions();size();persist();
 }
 function size(){
   if(!G)return;
@@ -301,10 +301,11 @@ function instrText(){
 function instructions(){$('instr').textContent=instrText()}
 
 /* ---------- zoom ---------- */
-let zraf=0;
+let zraf=0,fitMode=true; // fitMode: o gráfico se reajusta à tela sozinho até o usuário dar zoom
 function setZoom(z){
   z=Math.max(3,Math.min(40,Math.round(z)));
   if(z===+$('zoom').value)return;
+  fitMode=false;
   const wr=$('chartwrap'),fx=(wr.scrollLeft+wr.clientWidth/2)/wr.scrollWidth,fy=(wr.scrollTop+wr.clientHeight/2)/wr.scrollHeight;
   $('zoom').value=z;$('zv').textContent=z;
   cancelAnimationFrame(zraf);
@@ -316,6 +317,7 @@ function setZoom(z){
 }
 function fitZoom(){
   if(!G)return;
+  fitMode=true;
   const wr=$('chartwrap'),avail=wr.clientWidth-2*24-2;
   const z=Math.max(3,Math.min(40,Math.floor(avail/G.w)));
   $('zoom').value=z;$('zv').textContent=z;draw();wr.scrollLeft=0;wr.scrollTop=0;
